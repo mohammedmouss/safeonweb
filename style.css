@@ -19,6 +19,12 @@
     animation: scroll-left 40s linear infinite;
 }
 
+/* Si les actus sont indisponibles : texte fixe, à droite de l'étiquette rouge */
+#scroll-list.fixe {
+    animation: none;
+    padding-left: 140px;
+}
+
 #scroll-list:hover {
     animation-play-state: paused;
 }
@@ -46,7 +52,7 @@
 
 @keyframes scroll-left {
     from {
-        transform: translateX(8%);
+        transform: translateX(0);
     }
     to {
         transform: translateX(-50%);

@@ -1,61 +1,48 @@
-async function fetchRSS() {
-    const proxyUrl = 'https://api.allorigins.win/get?url=';
-    const targetUrl = 'https://safeonweb.be/fr/rss';
-    const fetchUrl = `${proxyUrl}${encodeURIComponent(targetUrl)}`;
-    
+// Les actus sont préparées toutes les heures par GitHub (.github/workflows/actus.yml)
+// dans le fichier news.json : plus besoin d'un relais extérieur comme allorigins.win.
+const NEWS_URL = 'https://raw.githubusercontent.com/mohammedmouss/safeonweb/main/news.json';
+const SITE_URL = 'https://safeonweb.be/fr/actualites';
+const PIXELS_PAR_SECONDE = 70;
+
+function creerActu(titre, lien, copie) {
+    const li = document.createElement('li');
+    li.className = 'news-item';
+    const a = document.createElement('a');
+    a.className = 'news-item--link';
+    a.href = /^https:\/\//.test(lien) ? lien : SITE_URL;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = titre;
+    if (copie) {
+        li.setAttribute('aria-hidden', 'true');
+        a.tabIndex = -1;
+    }
+    const h3 = document.createElement('h3');
+    h3.appendChild(a);
+    li.appendChild(h3);
+    return li;
+}
+
+async function afficherActus() {
+    const liste = document.getElementById('scroll-list');
     try {
-        console.log('Fetching URL:', fetchUrl); // Debugging: Log the request URL
-        const response = await fetch(fetchUrl);
+        const reponse = await fetch(NEWS_URL);
+        if (!reponse.ok) throw new Error('HTTP ' + reponse.status);
+        const actus = await reponse.json();
+        if (!Array.isArray(actus) || !actus.length) throw new Error('Aucune actu');
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        // The response is JSON with a `contents` property that contains the base64-encoded RSS feed
-        const result = await response.json();
-        
-        // Decode the base64 string using TextDecoder to handle UTF-8 properly
-        const base64Content = result.contents.split(',')[1]; // Extract the base64 data
-        const byteArray = Uint8Array.from(atob(base64Content), c => c.charCodeAt(0));
-        const decodedData = new TextDecoder('utf-8').decode(byteArray);
-
-        console.log('Decoded Data:', decodedData); // Debugging: Log the decoded data
-        
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(decodedData, "application/xml");
-
-        if (xmlDoc.querySelector("parsererror")) {
-            throw new Error("Error parsing XML");
-        }
-
-        console.log('Parsed XML:', xmlDoc); // Debugging: Log the parsed XML
-        const items = xmlDoc.querySelectorAll("item");
-        const scrollList = document.getElementById('scroll-list');
-
-        scrollList.innerHTML = ''; // Clear existing items to avoid duplicates
-
-        items.forEach(item => {
-            const title = item.querySelector("title")?.textContent || 'No Title';
-            const link = item.querySelector("link")?.textContent || '#';
-            const description = item.querySelector("description")?.textContent || 'No Description';
-            const pubDate = item.querySelector("pubDate")?.textContent || 'No Date';
-
-            // Create an li element for each item
-            const newsItem = document.createElement('li');
-            newsItem.classList.add('news-item');
-            newsItem.innerHTML = `
-                <h3><a class="news-item--link" href="${link}" target="_blank">${title}</a></h3>
-                <!--<span>${description}</span>
-                <small>${pubDate}</small>-->
-            `;
-            
-            // Add the li element to the scroll list
-            scrollList.appendChild(newsItem);
-        });
-
-    } catch (error) {
-        console.error('Error fetching the RSS feed:', error);
+        // La liste est affichée deux fois pour que le défilement boucle sans coupure
+        liste.replaceChildren(
+            ...actus.map(a => creerActu(a.title, a.link, false)),
+            ...actus.map(a => creerActu(a.title, a.link, true))
+        );
+        liste.style.animationDuration = (liste.scrollWidth / 2 / PIXELS_PAR_SECONDE) + 's';
+    } catch (erreur) {
+        console.error('Actus Safeonweb indisponibles :', erreur);
+        // Jamais de bande noire vide : on affiche au moins un lien vers le site
+        liste.replaceChildren(creerActu('Voir les dernières alertes sur safeonweb.be', SITE_URL, false));
+        liste.classList.add('fixe');
     }
 }
 
-document.addEventListener('DOMContentLoaded', fetchRSS);
+document.addEventListener('DOMContentLoaded', afficherActus);
