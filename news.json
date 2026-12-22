@@ -1,5 +1,9 @@
 [
   {
+    "title": "Un jouet connecté sous le sapin ? Pensez aussi à le sécuriser",
+    "link": "https://safeonweb.be/fr/actualite/un-jouet-connecte-sous-le-sapin-pensez-aussi-le-securiser"
+  },
+  {
     "title": "Vous attendez un colis ? Méfiez-vous des faux messages de livraison !",
     "link": "https://safeonweb.be/fr/actualite/vous-attendez-un-colis-mefiez-vous-des-faux-messages-de-livraison"
   },
@@ -34,9 +38,5 @@
   {
     "title": "Incidents avec les réfrigérateurs connectés : le vôtre est-il concerné ?",
     "link": "https://safeonweb.be/fr/actualite/incidents-avec-les-refrigerateurs-connectes-le-votre-est-il-concerne"
-  },
-  {
-    "title": "Fuite de données: comment savoir si vous êtes touché·e et que faire?",
-    "link": "https://safeonweb.be/fr/actualite/fuite-de-donnees-comment-savoir-si-vous-etes-touchee-et-que-faire"
   }
 ]
